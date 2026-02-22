@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Моя первая JS игра</title>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #222; color: white; font-family: sans-serif; overflow: hidden; }
+        canvas { border: 2px solid #fff; background: #000; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .info { position: absolute; top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="info">Счёт: <span id="score">0</span><br>Управление: Стрелочки или WASD</div>
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+
+        // Настройки игрока
+        let player = { x: 50, y: 50, size: 30, speed: 5, color: '#0095DD' };
+        // Настройки цели
+        let food = { x: 300, y: 200, size: 15, color: '#ff4444' };
+        let score = 0;
+
+        // Отслеживание клавиш
+        let keys = {};
+        window.addEventListener('keydown', e => keys[e.code] = true);
+        window.addEventListener('keyup', e => keys[e.code] = false);
+
+        function update() {
+            // Движение
+            if (keys['ArrowUp'] || keys['KeyW']) player.y -= player.speed;
+            if (keys['ArrowDown'] || keys['KeyS']) player.y += player.speed;
+            if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player.speed;
+            if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+
+            // Ограничение границами экрана
+            player.x = Math.max(0, Math.min(canvas.width - player.size, player.x));
+            player.y = Math.max(0, Math.min(canvas.height - player.size, player.y));
+
+            // Проверка столкновения с едой
+            if (player.x < food.x + food.size && player.x + player.size > food.x &&
+                player.y < food.y + food.size && player.y + player.size > food.y) {
+                score++;
+                scoreElement.innerText = score;
+                // Спавним еду в новом месте
+                food.x = Math.random() * (canvas.width - food.size);
+                food.y = Math.random() * (canvas.height - food.size);
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Очистка экрана
+
+            // Рисуем игрока
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+
+            // Рисуем еду
+            ctx.fillStyle = food.color;
+            ctx.beginPath();
+            ctx.arc(food.x + food.size/2, food.y + food.size/2, food.size/2, 0, Math.PI*2);
+            ctx.fill();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop); // Запуск следующего кадра
+        }
+
+        gameLoop(); // Погнали!
+    </script>
+
+    
+</body>
+</html>
